@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8e1717"><meta name="description" content="Satguru Food Delivery - ऑनलाइन मेन्यू और पिकअप ऑर्डर">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Satguru Food Delivery</title>
+<style>
+:root{--red:#8e1717;--gold:#f5c34d;--cream:#fff8e8;--ink:#241b18}
+*{box-sizing:border-box}body{margin:0;background:#fffaf0;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(120deg,#741010,#a92118);color:white;padding:24px 16px 20px;text-align:center;border-bottom:5px solid var(--gold)}
+header h1{margin:0;font-size:clamp(25px,6vw,38px)}header p{margin:7px 0 0;color:#ffe9b1}
+.wrap{max-width:900px;margin:auto;padding:16px}.notice{background:#fff0c8;border:1px solid #f0d17e;border-radius:12px;padding:11px 13px;margin:12px 0;font-size:14px}
+.search{width:100%;padding:13px;border:1px solid #ddcba8;border-radius:12px;font:inherit;margin:10px 0 14px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}.tab{white-space:nowrap;border:1px solid #d6b36a;background:white;border-radius:20px;padding:9px 13px;font:inherit}.tab.active{background:var(--red);color:white;border-color:var(--red)}
+h2{font-size:20px;margin:18px 0 10px;color:var(--red)}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px}
+.item{background:white;border:1px solid #eadfc8;border-radius:14px;padding:13px;box-shadow:0 2px 7px #4b2a1010}
+.item h3{margin:0 0 8px;font-size:17px}.controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+select,.qty button{border:1px solid #d8c49c;background:#fffaf0;border-radius:8px;padding:7px;font:inherit}.add{margin-left:auto;background:var(--red);color:white;border:0;border-radius:9px;padding:9px 12px;font:inherit}
+.price{font-weight:700;color:#8e1717}.cart{position:sticky;bottom:8px;background:#241b18;color:white;border-radius:15px;padding:13px;margin:20px 0;box-shadow:0 5px 20px #0003}
+.carthead{display:flex;justify-content:space-between;align-items:center}.cart button{border:0;border-radius:9px;padding:10px 13px;font:inherit}.checkout{background:var(--gold);font-weight:700;width:100%;margin-top:10px}
+.cartline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff2b;font-size:14px}
+.formbox{background:white;border:1px solid #eadfc8;border-radius:14px;padding:15px;margin:15px 0}.formbox input,.formbox textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #d9c9a8;border-radius:9px;font:inherit}
+.small{font-size:12px;color:#6e6257}footer{text-align:center;padding:22px;color:#766b5b;font-size:13px}
+@media(max-width:480px){.wrap{padding:12px}.cart{bottom:4px}}
+</style></head>
+<body>
+<header><h1>🍽️ Satguru Food Delivery</h1><p>स्वाद ऐसा… बार-बार आने का मन करे</p></header>
+<main class="wrap">
+<div class="notice"><b>पिकअप ऑर्डर:</b> अपना खाना Satguru Restaurant से खुद लेकर जाएँ। ऑर्डर भेजने के बाद रेस्टोरेंट से पुष्टि का इंतज़ार करें।</div>
+<input id="search" class="search" placeholder="🔎 अपनी पसंद की डिश खोजें..." aria-label="डिश खोजें">
+<nav id="tabs" class="tabs"></nav><section id="menu"></section>
+<section class="cart" id="cart"><div class="carthead"><b>🛒 आपका ऑर्डर</b><span id="total">₹0</span></div><div id="cartitems"><p class="small">अभी कार्ट खाली है।</p></div><button class="checkout" id="showform">ऑर्डर आगे बढ़ाएँ</button></section>
+<section class="formbox" id="orderform" hidden><h2>ऑर्डर की जानकारी</h2>
+<label>आपका नाम<input id="customer" placeholder="नाम" required></label>
+<label>मोबाइल नंबर<input id="phone" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" required></label>
+<label>पिकअप का समय (वैकल्पिक)<input id="pickuptime" placeholder="जैसे 2:30 PM"></label>
+<label>खास निर्देश (वैकल्पिक)<textarea id="notes" rows="2" placeholder="कम तीखा, पैकिंग आदि"></textarea></label>
+<button class="checkout" id="sendorder">WhatsApp पर ऑर्डर भेजें</button><p class="small">WhatsApp खुलेगा और आपका ऑर्डर संदेश तैयार मिलेगा। भेजने से पहले विवरण जाँच लें।</p>
+</section>
+</main><footer>Satguru Food Delivery · Pickup only</footer>
+<script>
+const categories=["सभी","सब्जी और दाल","रायता और दही","तवा रोटी","ग्रीन सलाद","चावल"];
+let menu=[], selected="सभी", cart=[];
+const money=n=>"₹"+n;
+fetch("menu.json").then(r=>r.json()).then(data=>{menu=data;renderTabs();renderMenu()}).catch(()=>{document.getElementById("menu").textContent="मेन्यू लोड नहीं हुआ। कृपया पेज रीफ्रेश करें।"});
+function renderTabs(){document.getElementById("tabs").innerHTML=categories.map(c=>`<button class="tab ${c===selected?"active":""}" data-cat="${c}">${c}</button>`).join("");document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{selected=b.dataset.cat;renderTabs();renderMenu()})}
+function renderMenu(){let q=document.getElementById("search").value.trim().toLowerCase();let data=menu.filter(x=>(selected==="सभी"||x.category===selected)&&x.name.toLowerCase().includes(q));let groups=[...new Set(data.map(x=>x.category))];document.getElementById("menu").innerHTML=groups.map(g=>`<h2>${g}</h2><div class="items">${data.filter(x=>x.category===g).map((x)=>{let i=menu.indexOf(x);return `<article class="item"><h3>${x.name}</h3><div class="controls">${x.unit?`<span class="price">${money(x.price)} ${x.unit}</span>`:`<select id="size-${i}"><option value="half">हाफ · ${money(x.half)}</option><option value="full">फुल · ${money(x.full)}</option></select>`}<button class="add" onclick="addItem(${i})">कार्ट में डालें</button></div></article>`}).join("")}</div>`).join("")||"<p>इस नाम की डिश नहीं मिली।</p>"}
+function addItem(i){let x=menu[i], size=x.unit?"unit":document.getElementById("size-"+i).value;let price=size==="unit"?x.price:x[size];let key=i+"-"+size;let found=cart.find(c=>c.key===key);if(found)found.qty++;else cart.push({key,name:x.name,size,price,qty:1,unit:x.unit||""});renderCart()}
+function renderCart(){document.getElementById("cartitems").innerHTML=cart.length?cart.map((c,i)=>`<div class="cartline"><span>${c.name} (${c.size==="half"?"हाफ":c.size==="full"?"फुल":"पीस"}) × ${c.qty}</span><span>${money(c.price*c.qty)} <button onclick="changeQty(${i},-1)">−</button> <button onclick="changeQty(${i},1)">+</button></span></div>`).join(""):'<p class="small">अभी कार्ट खाली है।</p>';document.getElementById("total").textContent=money(cart.reduce((s,c)=>s+c.price*c.qty,0))}
+function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);renderCart()}
+document.getElementById("search").addEventListener("input",renderMenu);
+document.getElementById("showform").onclick=()=>{if(!cart.length){alert("पहले मेन्यू से डिश चुनें।");return}document.getElementById("orderform").hidden=false;document.getElementById("orderform").scrollIntoView({behavior:"smooth"})};
+document.getElementById("sendorder").onclick=()=>{let name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim();if(!name||!/^[6-9]\d{9}$/.test(phone)){alert("कृपया नाम और सही 10 अंकों का मोबाइल नंबर भरें।");return}let lines=cart.map(c=>`• ${c.name} (${c.size==="half"?"हाफ":c.size==="full"?"फुल":"पीस"}) × ${c.qty} = ₹${c.price*c.qty}`);let total=cart.reduce((s,c)=>s+c.price*c.qty,0);let msg=`नमस्ते Satguru Restaurant,%0Aमुझे यह पिकअप ऑर्डर करना है:%0A${encodeURIComponent(lines.join("\n"))}%0Aकुल: ₹${total}%0Aनाम: ${encodeURIComponent(name)}%0Aमोबाइल: ${phone}%0Aपिकअप समय: ${encodeURIComponent(document.getElementById("pickuptime").value||"बताएँगे")}%0Aनिर्देश: ${encodeURIComponent(document.getElementById("notes").value||"नहीं")}`;window.open("https://wa.me/918279510700?text="+msg,"_blank")};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
