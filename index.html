@@ -36,7 +36,7 @@ select,.qty button{border:1px solid #d8c49c;background:#fffaf0;border-radius:8px
 <label>मोबाइल नंबर<input id="phone" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" required></label>
 <label>पिकअप का समय (वैकल्पिक)<input id="pickuptime" placeholder="जैसे 2:30 PM"></label>
 <label>खास निर्देश (वैकल्पिक)<textarea id="notes" rows="2" placeholder="कम तीखा, पैकिंग आदि"></textarea></label>
-<button class="checkout" id="sendorder">WhatsApp पर ऑर्डर भेजें</button><p class="small">WhatsApp खुलेगा और आपका ऑर्डर संदेश तैयार मिलेगा। भेजने से पहले विवरण जाँच लें।</p>
+<button class="checkout" id="sendorder">दोनों WhatsApp नंबरों पर ऑर्डर भेजें</button><p class="small">WhatsApp खुलेगा और आपका ऑर्डर संदेश तैयार मिलेगा। भेजने से पहले विवरण जाँच लें।</p>
 </section>
 </main><footer>Satguru Food Delivery · Pickup only</footer>
 <script>
@@ -51,6 +51,11 @@ function renderCart(){document.getElementById("cartitems").innerHTML=cart.length
 function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);renderCart()}
 document.getElementById("search").addEventListener("input",renderMenu);
 document.getElementById("showform").onclick=()=>{if(!cart.length){alert("पहले मेन्यू से डिश चुनें।");return}document.getElementById("orderform").hidden=false;document.getElementById("orderform").scrollIntoView({behavior:"smooth"})};
-document.getElementById("sendorder").onclick=()=>{let name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim();if(!name||!/^[6-9]\d{9}$/.test(phone)){alert("कृपया नाम और सही 10 अंकों का मोबाइल नंबर भरें।");return}let lines=cart.map(c=>`• ${c.name} (${c.size==="half"?"हाफ":c.size==="full"?"फुल":"पीस"}) × ${c.qty} = ₹${c.price*c.qty}`);let total=cart.reduce((s,c)=>s+c.price*c.qty,0);let msg=`नमस्ते Satguru Restaurant,%0Aमुझे यह पिकअप ऑर्डर करना है:%0A${encodeURIComponent(lines.join("\n"))}%0Aकुल: ₹${total}%0Aनाम: ${encodeURIComponent(name)}%0Aमोबाइल: ${phone}%0Aपिकअप समय: ${encodeURIComponent(document.getElementById("pickuptime").value||"बताएँगे")}%0Aनिर्देश: ${encodeURIComponent(document.getElementById("notes").value||"नहीं")}`;window.open("https://wa.me/918279510700?text="+msg,"_blank")};
+document.getElementById("sendorder").onclick=()=>{let name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim();if(!name||!/^[6-9]\d{9}$/.test(phone)){alert("कृपया नाम और सही 10 अंकों का मोबाइल नंबर भरें।");return}let lines=cart.map(c=>`• ${c.name} (${c.size==="half"?"हाफ":c.size==="full"?"फुल":"पीस"}) × ${c.qty} = ₹${c.price*c.qty}`);let total=cart.reduce((s,c)=>s+c.price*c.qty,0);let msg=`नमस्ते Satguru Restaurant,%0Aमुझे यह पिकअप ऑर्डर करना है:%0A${encodeURIComponent(lines.join("\n"))}%0Aकुल: ₹${total}%0Aनाम: ${encodeURIComponent(name)}%0Aमोबाइल: ${phone}%0Aपिकअप समय: ${encodeURIComponent(document.getElementById("pickuptime").value||"बताएँगे")}%0Aनिर्देश: ${encodeURIComponent(document.getElementById("notes").value||"नहीं")}`;const message = decodeURIComponent(msg);
+let first = "https://wa.me/918279510700?text=" + encodeURIComponent(message);
+let second = "https://wa.me/917017888814?text=" + encodeURIComponent(message);
+alert("पहले WhatsApp नंबर 8279510700 पर ऑर्डर भेजें। फिर वापस ऐप में आकर दूसरे नंबर 7017888814 पर भी यही ऑर्डर भेजें।");
+window.open(first, "_blank");
+setTimeout(()=>window.open(second, "_blank"), 1200);};
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
